@@ -1,0 +1,288 @@
+{% comment %}
+  Luxurious Fragrance – Hero + Product Grid
+  Add this file to: /sections/luxurious-fragrance.liquid
+  Then open the Theme Editor and add the section.
+{% endcomment %}
+
+<section class="lf-wrap color-{{ section.settings.color_scheme }}">
+  <div class="lf-header">
+    <div class="lf-brand">
+      {% if section.settings.logo != blank %}
+        <img class="lf-logo" src="{{ section.settings.logo | image_url: width: 300 }}" alt="{{ shop.name }} logo" loading="lazy">
+      {% else %}
+        <span class="lf-name">{{ shop.name }}</span>
+      {% endif %}
+      {% if section.settings.tagline != blank %}
+        <div class="lf-tagline">{{ section.settings.tagline }}</div>
+      {% endif %}
+    </div>
+    <nav class="lf-nav">
+      {% if section.settings.link_shop != blank %}<a href="{{ section.settings.link_shop }}">Shop</a>{% endif %}
+      {% if section.settings.link_why != blank %}<a href="{{ section.settings.link_why }}">Why Us</a>{% endif %}
+      {% if section.settings.link_faq != blank %}<a href="{{ section.settings.link_faq }}">FAQ</a>{% endif %}
+      {% if section.settings.link_contact != blank %}<a href="{{ section.settings.link_contact }}">Contact</a>{% endif %}
+    </nav>
+  </div>
+
+  <div class="lf-hero">
+    <div class="lf-hero-text">
+      {% if section.settings.badge != blank %}
+        <span class="lf-badge">{{ section.settings.badge }}</span>
+      {% endif %}
+      <h1 class="lf-h1">{{ section.settings.hero_heading }}</h1>
+      {% if section.settings.hero_subheading != blank %}
+        <p class="lf-sub">{{ section.settings.hero_subheading }}</p>
+      {% endif %}
+      <div class="lf-cta">
+        {% if section.settings.cta_label != blank and section.settings.cta_link != blank %}
+          <a class="lf-btn" href="{{ section.settings.cta_link }}">{{ section.settings.cta_label }}</a>
+        {% endif %}
+        {% if section.settings.cta2_label != blank and section.settings.cta2_link != blank %}
+          <a class="lf-btn lf-btn--alt" href="{{ section.settings.cta2_link }}">{{ section.settings.cta2_label }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if section.settings.featured_product != blank %}
+      {% assign fp = all_products[section.settings.featured_product] %}
+      {% if fp %}
+        <div class="lf-card">
+          <a class="lf-thumb" href="{{ fp.url }}">
+            {% if fp.featured_image %}
+              <img src="{{ fp.featured_image | image_url: width: 800 }}" alt="{{ fp.title | escape }}" loading="lazy">
+            {% endif %}
+          </a>
+          <div class="lf-card-body">
+            <h3>{{ fp.title }}</h3>
+            <div class="lf-stars">★★★★★</div>
+            <div class="lf-price">
+              {% if fp.compare_at_price_max > fp.price %}
+                <s>{{ fp.compare_at_price_max | money }}</s>
+              {% endif %}
+              <span>{{ fp.price | money }}</span>
+            </div>
+            <div class="lf-actions">
+              {% if section.settings.enable_quick_add and fp.available %}
+                <form method="post" action="/cart/add" class="lf-form" onsubmit="lfToast('{{ 'Added to bag' | t }}');">
+                  <input type="hidden" name="id" value="{{ fp.selected_or_first_available_variant.id }}">
+                  <button class="lf-btn" type="submit">{{ 'Add to bag' | t }}</button>
+                </form>
+              {% endif %}
+              <a class="lf-btn lf-btn--alt" href="{{ fp.url }}">{{ 'View product' | t }}</a>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  {% if section.settings.collection != blank %}
+    <div id="lf-shop" class="lf-section">
+      <div class="lf-section-head">
+        <h2>{{ section.settings.grid_heading }}</h2>
+        {% if section.settings.grid_subheading != blank %}
+          <p class="lf-sub">{{ section.settings.grid_subheading }}</p>
+        {% endif %}
+      </div>
+
+      {% assign col = collections[section.settings.collection] %}
+      {% if col and col.products_count > 0 %}
+        <div class="lf-grid lf-grid--cols-{{ section.settings.columns }}">
+          {% for product in col.products limit: section.settings.limit %}
+            <article class="lf-card">
+              <a class="lf-thumb" href="{{ product.url }}">
+                {% if product.featured_image %}
+                  <img src="{{ product.featured_image | image_url: width: 800 }}" alt="{{ product.title | escape }}" loading="lazy">
+                {% endif %}
+              </a>
+              <div class="lf-card-body">
+                <h3>{{ product.title }}</h3>
+                {% if section.settings.show_stars %}<div class="lf-stars">★★★★★</div>{% endif %}
+                <div class="lf-price">
+                  {% if product.compare_at_price_max > product.price %}
+                    <s>{{ product.compare_at_price_max | money }}</s>
+                  {% endif %}
+                  <span>{{ product.price | money }}</span>
+                </div>
+                <div class="lf-actions">
+                  {% if section.settings.enable_quick_add and product.available %}
+                    <form method="post" action="/cart/add" class="lf-form" onsubmit="lfToast('{{ 'Added to bag' | t }}');">
+                      <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                      <button class="lf-btn" type="submit">{{ 'Add to bag' | t }}</button>
+                    </form>
+                  {% endif %}
+                  <a class="lf-btn lf-btn--alt" href="{{ product.url }}">{{ 'View product' | t }}</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="lf-empty">{{ 'No products found.' | t }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if section.settings.show_why %}
+    <div id="lf-why" class="lf-section">
+      <h2>{{ section.settings.why_heading }}</h2>
+      <p class="lf-sub">{{ section.settings.why_subheading }}</p>
+      <div class="lf-grid lf-grid--cols-3 lf-features">
+        <div class="lf-feature"><h3>Designer-Level DNA</h3><p>Inspired by the icons, made for daily wear.</p></div>
+        <div class="lf-feature"><h3>Long-Lasting</h3><p>Eau de parfum concentration with all-day performance.</p></div>
+        <div class="lf-feature"><h3>Smart Prices</h3><p>Luxury quality without the luxury markup.</p></div>
+      </div>
+    </div>
+  {% endif %}
+
+  {% if section.settings.show_faq %}
+    <div id="lf-faq" class="lf-section">
+      <h2>FAQ</h2>
+      <div class="lf-grid lf-grid--cols-3">
+        <div class="lf-card"><div class="lf-card-body"><h3>Designer-inspired?</h3><p>We nod to beloved profiles while keeping each blend uniquely ours.</p></div></div>
+        <div class="lf-card"><div class="lf-card-body"><h3>Returns</h3><p>30-day returns on unopened bottles. Discovery sets are final sale.</p></div></div>
+        <div class="lf-card"><div class="lf-card-body"><h3>Wholesale</h3><p>Yes—use the contact link below for private label & wholesale.</p></div></div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div id="lf-contact" class="lf-footer">
+    <div class="lf-footer-left">
+      {% if section.settings.logo != blank %}
+        <img class="lf-logo" src="{{ section.settings.logo | image_url: width: 240 }}" alt="{{ shop.name }} logo" loading="lazy">
+      {% endif %}
+      <div class="lf-tagline">{{ section.settings.tagline }}</div>
+      <p class="lf-small">© {{ 'now' | date: "%Y" }} {{ shop.name }}. {{ 'All rights reserved.' | t }}</p>
+    </div>
+
+    {% if section.settings.show_newsletter %}
+      <div class="lf-footer-right">
+        <h3>Stay in the loop</h3>
+        {% form 'customer', id: 'lf-newsletter' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div class="lf-newsletter">
+            <input required id="lf-email" type="email" name="contact[email]" placeholder="Enter your email" aria-label="Email">
+            <button class="lf-btn" type="submit">Join newsletter</button>
+          </div>
+          {% if form.posted_successfully? %}
+            <p class="lf-small">{{ 'Thanks! We will be in touch.' | t }}</p>
+          {% endif %}
+          {% if form.errors %}
+            <p class="lf-small" role="alert">{{ form.errors | default_errors }}</p>
+          {% endif %}
+        {% endform %}
+        {% if section.settings.support_email != blank or section.settings.support_phone != blank %}
+          <p class="lf-small">
+            {% if section.settings.support_email != blank %}Email <a href="mailto:{{ section.settings.support_email }}">{{ section.settings.support_email }}</a>{% endif %}
+            {% if section.settings.support_phone != blank %}{% if section.settings.support_email != blank %} &middot; {% endif %}Call <a href="tel:{{ section.settings.support_phone }}">{{ section.settings.support_phone }}</a>{% endif %}
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  <style>
+    :root {
+      --lf-bg:#0a0a0a; --lf-card:#111; --lf-muted:#999;
+      --lf-text:#e9e6df; --lf-gold:#c8a96b; --lf-gold2:#d5be87; --lf-accent:#f3d37a;
+    }
+    .lf-wrap{background:var(--lf-bg);color:var(--lf-text);}
+    .lf-header{position:sticky;top:0;z-index:10;background:rgba(10,10,10,.85);backdrop-filter:blur(6px);border-bottom:1px solid #1b1b1b;display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+    .lf-brand{display:flex;align-items:center;gap:12px}
+    .lf-logo{height:40px;width:auto}
+    .lf-name{font-weight:700}
+    .lf-tagline{color:var(--lf-gold);font-weight:700;letter-spacing:.8px;margin-top:4px}
+    .lf-nav a{margin-left:16px;color:var(--lf-gold);text-decoration:none;font-weight:600;opacity:.95}
+    .lf-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:72px 20px 50px;background:radial-gradient(1200px 500px at 70% -30%, rgba(200,169,107,.25), transparent 60%)}
+    .lf-badge{display:inline-flex;gap:8px;background:#121212;border:1px solid #1b1b1b;color:var(--lf-gold);padding:8px 12px;border-radius:999px;font-weight:700}
+    .lf-h1{font-size:44px;line-height:1.08;margin:12px 0}
+    .lf-sub{color:var(--lf-muted)}
+    .lf-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+    .lf-btn{background:linear-gradient(180deg,var(--lf-gold),var(--lf-gold2));color:#111;border:none;padding:12px 18px;border-radius:10px;font-weight:800;display:inline-block}
+    .lf-btn--alt{background:#121212;color:var(--lf-gold);border:1px solid #2a2a2a}
+    .lf-card{background:var(--lf-card);border:1px solid #1c1c1c;border-radius:14px;overflow:hidden}
+    .lf-thumb{aspect-ratio:3/4;background:#0f0f0f;display:flex;align-items:center;justify-content:center}
+    .lf-thumb img{width:100%;height:100%;object-fit:cover}
+    .lf-card-body{padding:14px}
+    .lf-card-body h3{margin:0 0 6px;font-size:18px}
+    .lf-stars{color:var(--lf-gold);font-size:14px;letter-spacing:1px}
+    .lf-price{font-weight:800;color:var(--lf-accent);display:flex;gap:8px;align-items:baseline}
+    .lf-actions{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+    .lf-section{padding:54px 0;max-width:1200px;margin:0 auto;padding-left:20px;padding-right:20px}
+    .lf-section-head h2{margin:0 0 10px}
+    .lf-grid{display:grid;gap:18px}
+    .lf-grid--cols-2{grid-template-columns:repeat(2,1fr)}
+    .lf-grid--cols-3{grid-template-columns:repeat(3,1fr)}
+    .lf-grid--cols-4{grid-template-columns:repeat(4,1fr)}
+    .lf-features .lf-feature{padding:18px;border:1px dashed #2a2a2a;border-radius:12px;background:#0e0e0e}
+    .lf-empty{color:var(--lf-muted)}
+    .lf-footer{border-top:1px solid #1b1b1b;margin-top:40px;padding:24px 20px;max-width:1200px;margin-left:auto;margin-right:auto;display:grid;grid-template-columns:1.2fr .8fr;gap:20px}
+    .lf-newsletter{display:flex;gap:10px}
+    .lf-footer input[type="email"]{flex:1;background:#0e0e0e;border:1px solid #2a2a2a;border-radius:8px;padding:12px;color:var(--lf-text)}
+    .lf-small{color:#777}
+    @media (max-width: 900px){ .lf-hero{grid-template-columns:1fr}.lf-grid--cols-3{grid-template-columns:repeat(2,1fr)}.lf-footer{grid-template-columns:1fr} }
+    @media (max-width: 560px){ .lf-grid--cols-3,.lf-grid--cols-4{grid-template-columns:1fr} }
+  </style>
+
+  <script>
+    window.lfToast = function(msg){
+      var t=document.createElement('div'); t.textContent=msg;
+      t.style.position='fixed'; t.style.bottom='20px'; t.style.left='50%'; t.style.transform='translateX(-50%)';
+      t.style.background='#111'; t.style.border='1px solid #2a2a2a'; t.style.padding='10px 14px'; t.style.borderRadius='10px';
+      t.style.color='#c8a96b'; t.style.fontWeight='800'; t.style.zIndex='9999';
+      document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 1800);
+    }
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Luxurious Fragrance – Hero + Grid",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "DESIGNER SCENTS. SMART PRICES." },
+    { "type": "text", "id": "badge", "label": "Hero badge", "default": "New • Winter Edits" },
+    { "type": "text", "id": "hero_heading", "label": "Hero heading", "default": "Elevate your everyday with luxury-level scents — without the luxury markup." },
+    { "type": "textarea", "id": "hero_subheading", "label": "Hero subheading", "default": "High-performance eau de parfum inspired by the icons. Long-lasting, clean formulas, and a smooth unboxing worthy of your top shelf." },
+    { "type": "text", "id": "cta_label", "label": "Primary CTA label", "default": "Shop Bestsellers" },
+    { "type": "url", "id": "cta_link", "label": "Primary CTA link" },
+    { "type": "text", "id": "cta2_label", "label": "Secondary CTA label", "default": "Wholesale & Private Label" },
+    { "type": "url", "id": "cta2_link", "label": "Secondary CTA link" },
+
+    { "type": "product", "id": "featured_product", "label": "Featured product (right card)" },
+    { "type": "checkbox", "id": "enable_quick_add", "label": "Enable quick add", "default": true },
+
+    { "type": "collection", "id": "collection", "label": "Grid collection" },
+    { "type": "text", "id": "grid_heading", "label": "Grid heading", "default": "Shop Bestsellers" },
+    { "type": "text", "id": "grid_subheading", "label": "Grid subheading", "default": "Premium, long-wear blends crafted for compliments." },
+    { "type": "range", "id": "limit", "label": "Maximum products to show", "min": 4, "max": 24, "step": 1, "default": 12 },
+    { "type": "range", "id": "columns", "label": "Grid columns (desktop)", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "checkbox", "id": "show_stars", "label": "Show demo stars", "default": true },
+
+    { "type": "checkbox", "id": "show_why", "label": "Show “Why Us” section", "default": true },
+    { "type": "text", "id": "why_heading", "label": "Why Us heading", "default": "Why LuxuriousFragrance" },
+    { "type": "text", "id": "why_subheading", "label": "Why Us subheading", "default": "Top-tier scent profiles, fair pricing, zero compromises." },
+
+    { "type": "checkbox", "id": "show_faq", "label": "Show FAQ", "default": true },
+
+    { "type": "checkbox", "id": "show_newsletter", "label": "Show newsletter block", "default": true },
+    { "type": "email", "id": "support_email", "label": "Support email" },
+    { "type": "text", "id": "support_phone", "label": "Support phone" },
+
+    { "type": "url", "id": "link_shop", "label": "Nav link: Shop" },
+    { "type": "url", "id": "link_why", "label": "Nav link: Why Us" },
+    { "type": "url", "id": "link_faq", "label": "Nav link: FAQ" },
+    { "type": "url", "id": "link_contact", "label": "Nav link: Contact" },
+
+    { "type": "select", "id": "color_scheme", "label": "Color scheme token", "options": [
+      { "value": "default", "label": "Default" },
+      { "value": "inverse", "label": "Inverse" }
+    ], "default": "default" }
+  ],
+  "presets": [
+    { "name": "Luxurious Fragrance – Hero + Grid" }
+  ]
+}
+{% endschema %}
